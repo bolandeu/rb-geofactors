@@ -19,4 +19,4 @@ install_homeserver_users: rbtools
 install_mac: true
 package_name: rb_geofactors
 project_name: Geofactors
-repository_url: ''
+repository_url: https://github.com/bolandeu/rb-geofactors

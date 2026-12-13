@@ -100,7 +100,7 @@ uv tool install .
 PyPI publish needed:**
 
 ```bash
-uv tool install "rb-geofactors @ git+https://github.com/<owner>/<repo>.git@vX.Y.Z"
+uv tool install "rb-geofactors @ git+https://github.com/bolandeu/rb-geofactors.git@vX.Y.Z"
 ```
 
 Replace `vX.Y.Z` with the latest release tag (never install a branch). This is also how an AI agent
@@ -119,7 +119,7 @@ gh auth setup-git      # only needed if gh was logged in with --with-token / in 
 or use the SSH form instead of HTTPS:
 
 ```bash
-uv tool install "rb-geofactors @ git+ssh://git@github.com/<owner>/<repo>.git@vX.Y.Z"
+uv tool install "rb-geofactors @ git+ssh://git@github.com/bolandeu/rb-geofactors.git@vX.Y.Z"
 ```
 
 **Update** an installed copy to the latest commit:
