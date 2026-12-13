@@ -1,0 +1,22 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v1.28.1
+_src_path: /Users/bolandau/Work/products/python-package-gate
+antagor_name: rb-geofactors
+antagor_prefix: GEO
+author_name: Roman Bolandau
+cli_name: geofactors
+description: 'GEO factors of a page: deterministic RAG, entity, proof and E-E-A-T
+    checks plus LLM evaluation'
+dist_name: rb-geofactors
+dist_name_legacy: ''
+include_auth: false
+include_db: false
+include_describe: false
+include_project: false
+include_providers: false
+include_skill: false
+install_homeserver_users: rbtools
+install_mac: true
+package_name: rb_geofactors
+project_name: Geofactors
+repository_url: ''

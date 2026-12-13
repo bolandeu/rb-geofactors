@@ -1,0 +1,19 @@
+
+ Usage: geofactors catalog [OPTIONS]
+
+ List the self-documenting GEO factor catalog with descriptions, rationale, and fix guidance.
+
+ Every factor ships with `description`, `why`, `how_to_fix`, and `evidence` so downstream tools,
+ AI agents, and SaaS dashboards can consume the specification directly.
+
+ Example: geofactors catalog --json
+
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────╮
+│ --groups    -g      <str>  Filter by group name or slug.                                         │
+│ --type      -t      <str>  Filter by factor type: auto, auto+llm, llm.                           │
+│ --markdown                 Render the catalog as Markdown reference documentation.               │
+│ --json                     Emit machine-readable JSON output.                                    │
+│ --quiet                    Suppress non-essential output.                                        │
+│ --help                     Show this message and exit.                                           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+

@@ -1,0 +1,28 @@
+
+ Usage: geofactors analyze [OPTIONS]
+
+ Analyze a page for measurable GEO factors and optionally combine with rb-onpage/rb-commfactors
+ reports.
+
+ Runs deterministic checks (`auto` and mechanical `auto+llm` hints) offline with zero network
+ calls;
+ pass `--onpage` and/or `--comm` JSON reports to compute a unified GEO score without duplicating
+ checks.
+
+ Example: geofactors analyze --file page.html --json
+
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────╮
+│ --file         -f      <path>  Path to an HTML or Markdown/text file to analyze.                 │
+│ --html                 <str>   Inline HTML string to analyze.                                    │
+│ --text                 <str>   Inline Markdown or plain text to analyze.                         │
+│ --url          -u      <str>   Canonical URL of the page (used for domain/brand checks).         │
+│ --groups       -g      <str>   Limit analysis to specific group slugs/names.                     │
+│ --onpage               <path>  Path to an rb-onpage JSON report to aggregate.                    │
+│ --comm                 <path>  Path to an rb-commfactors JSON report to aggregate.               │
+│ --competitor           <path>  Competitor text/HTML file (repeatable).                           │
+│ --prompts-dir          <path>  Directory with custom prompt overrides.                           │
+│ --json                         Emit machine-readable JSON output.                                │
+│ --quiet                        Suppress non-essential output.                                    │
+│ --help                         Show this message and exit.                                       │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+

@@ -1,0 +1,17 @@
+
+ Usage: geofactors explain [OPTIONS] {key}
+
+ Show full documentation for a single GEO factor: what it measures, why it matters, and how to fix
+ it.
+
+ Example: geofactors explain answer_units_structure --json
+
+╭─ Arguments ──────────────────────────────────────────────────────────────────────────────────────╮
+│ *    key      <str>  Stable factor key (e.g. answer_units_structure). [required]                 │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────────────────────────╮
+│ --json           Emit machine-readable JSON output.                                              │
+│ --quiet          Suppress non-essential output.                                                  │
+│ --help           Show this message and exit.                                                     │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+
