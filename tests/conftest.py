@@ -6,11 +6,19 @@ import os
 import subprocess
 import sys
 from collections.abc import Callable
+from pathlib import Path
 
 import pytest
 
 # Typer reads these once, at import, and then forces terminal output — what a CI runner sets.
 CI_ENV = {"GITHUB_ACTIONS": "true", "FORCE_COLOR": "1", "PY_COLORS": "1"}
+
+
+@pytest.fixture(autouse=True)
+def _isolate_short_term_cache(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Isolate each test from host GEOFACTORS_DATABASE_URL and user SQLite cache."""
+    monkeypatch.delenv("GEOFACTORS_DATABASE_URL", raising=False)
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
 
 
 @pytest.fixture

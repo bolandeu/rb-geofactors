@@ -12,6 +12,9 @@ dependencies = [
     "packaging>=24.0",
 ]
 
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2"]
+
 [project.scripts]
 geofactors = "rb_geofactors.cli:main"
 

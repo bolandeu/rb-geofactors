@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from .bundle import extract_comm_trust, extract_onpage_geo
+from .cache import DEFAULT_TTL_SECONDS, ResponseCache, make_cache_key
 from .catalog import AUTO_TYPES, LLM_TYPES, factors, groups
 from .checks import CheckOutcome, run_auto_check
 from .errors import InvalidArguments
@@ -348,6 +349,7 @@ def _finalize_report(
     *,
     has_competitors: bool,
     llm_used: bool,
+    from_cache: bool = False,
     onpage_report: Mapping[str, Any] | None,
     comm_report: Mapping[str, Any] | None,
 ) -> dict[str, Any]:
@@ -367,6 +369,7 @@ def _finalize_report(
         "ok": len(warnings) == 0,
         "url": page.url,
         "mode": "hybrid" if llm_used else "auto_only",
+        "from_cache": from_cache,
         "word_count": page.word_count,
         "factors": rows,
         **scored,
@@ -379,6 +382,16 @@ def _finalize_report(
     if warnings:
         report["warnings"] = warnings
     return report
+
+
+def _decode_cached_verdicts(cached: dict[str, Any] | None) -> dict[str, tuple[bool, str]] | None:
+    if cached is None or not isinstance(cached.get("verdicts"), dict):
+        return None
+    out: dict[str, tuple[bool, str]] = {}
+    for key, pair in cached["verdicts"].items():
+        if isinstance(key, str) and isinstance(pair, list) and len(pair) == 2:
+            out[key] = (bool(pair[0]), str(pair[1]))
+    return out
 
 
 def analyze(
@@ -394,6 +407,9 @@ def analyze(
     onpage_report: Mapping[str, Any] | None = None,
     comm_report: Mapping[str, Any] | None = None,
     prompts_dir: Path | None = None,
+    cache: ResponseCache | None = None,
+    cache_ttl: float = DEFAULT_TTL_SECONDS,
+    force: bool = False,
 ) -> dict[str, Any]:
     """Analyze a page for GEO factors (deterministic `auto` + optional injected LLM + optional neighbor bundles)."""
     effective_auto_only = (llm_fn is None) if auto_only is None else auto_only
@@ -411,8 +427,10 @@ def analyze(
     llm_verdicts: dict[str, tuple[bool, str]] = {}
     warnings: list[str] = []
     llm_used = bool(llm_groups) and llm_fn is not None
+    cache_hits = 0
 
     if llm_used and llm_fn is not None:
+        active_cache = cache if cache is not None else (ResponseCache() if cache_ttl > 0 else None)
         for group_slug, g_factors in llm_groups.items():
             messages = _build_group_messages(
                 group_slug,
@@ -422,9 +440,24 @@ def analyze(
                 competitors=competitors,
                 prompts_dir=prompts_dir,
             )
+            ck = make_cache_key(group_slug=group_slug, messages=messages)
+            if active_cache is not None and not force and cache_ttl > 0:
+                cached_verdicts = _decode_cached_verdicts(active_cache.get(ck, ttl_seconds=cache_ttl))
+                if cached_verdicts is not None:
+                    llm_verdicts.update(cached_verdicts)
+                    cache_hits += 1
+                    continue
             try:
                 response = llm_fn(messages)
-                llm_verdicts.update(_parse_llm_verdicts(response.content))
+                parsed = _parse_llm_verdicts(response.content)
+                llm_verdicts.update(parsed)
+                if active_cache is not None and cache_ttl > 0:
+                    active_cache.put(
+                        ck,
+                        group_slug=group_slug,
+                        url=page.url or "",
+                        payload={"verdicts": {k: [v[0], v[1]] for k, v in parsed.items()}},
+                    )
             except Exception as exc:
                 warnings.append(f"LLM evaluation failed for group '{group_slug}': {exc}")
 
@@ -436,6 +469,7 @@ def analyze(
         warnings,
         has_competitors=bool(competitors and any(c.strip() for c in competitors)),
         llm_used=llm_used,
+        from_cache=llm_used and cache_hits == len(llm_groups),
         onpage_report=onpage_report,
         comm_report=comm_report,
     )
@@ -454,6 +488,9 @@ async def analyze_async(
     onpage_report: Mapping[str, Any] | None = None,
     comm_report: Mapping[str, Any] | None = None,
     prompts_dir: Path | None = None,
+    cache: ResponseCache | None = None,
+    cache_ttl: float = DEFAULT_TTL_SECONDS,
+    force: bool = False,
 ) -> dict[str, Any]:
     """Async variant of `analyze` for FastAPI / Windmill / concurrent SaaS workers."""
     effective_auto_only = (llm_fn is None) if auto_only is None else auto_only
@@ -471,8 +508,10 @@ async def analyze_async(
     llm_verdicts: dict[str, tuple[bool, str]] = {}
     warnings: list[str] = []
     llm_used = bool(llm_groups) and llm_fn is not None
+    cache_hits = 0
 
     if llm_used and llm_fn is not None:
+        active_cache = cache if cache is not None else (ResponseCache() if cache_ttl > 0 else None)
         for group_slug, g_factors in llm_groups.items():
             messages = _build_group_messages(
                 group_slug,
@@ -482,9 +521,24 @@ async def analyze_async(
                 competitors=competitors,
                 prompts_dir=prompts_dir,
             )
+            ck = make_cache_key(group_slug=group_slug, messages=messages)
+            if active_cache is not None and not force and cache_ttl > 0:
+                cached_verdicts = _decode_cached_verdicts(active_cache.get(ck, ttl_seconds=cache_ttl))
+                if cached_verdicts is not None:
+                    llm_verdicts.update(cached_verdicts)
+                    cache_hits += 1
+                    continue
             try:
                 response = await llm_fn(messages)
-                llm_verdicts.update(_parse_llm_verdicts(response.content))
+                parsed = _parse_llm_verdicts(response.content)
+                llm_verdicts.update(parsed)
+                if active_cache is not None and cache_ttl > 0:
+                    active_cache.put(
+                        ck,
+                        group_slug=group_slug,
+                        url=page.url or "",
+                        payload={"verdicts": {k: [v[0], v[1]] for k, v in parsed.items()}},
+                    )
             except Exception as exc:
                 warnings.append(f"LLM evaluation failed for group '{group_slug}': {exc}")
 
@@ -496,6 +550,7 @@ async def analyze_async(
         warnings,
         has_competitors=bool(competitors and any(c.strip() for c in competitors)),
         llm_used=llm_used,
+        from_cache=llm_used and cache_hits == len(llm_groups),
         onpage_report=onpage_report,
         comm_report=comm_report,
     )

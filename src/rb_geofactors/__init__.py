@@ -2,6 +2,7 @@
 
 from .core.analysis import MAX_CHARS, MISSING, PRESENT, UNCHECKED, analyze, analyze_async, score
 from .core.bundle import ONPAGE_GEO_GROUPS, extract_comm_trust, extract_onpage_geo
+from .core.cache import DEFAULT_TTL_SECONDS, ResponseCache, make_cache_key
 from .core.catalog import AUTO_TYPES, GROUP_ORDER, LLM_TYPES, catalog, catalog_markdown, factor, factors, groups, slug
 from .core.checks import CheckOutcome, run_auto_check
 from .core.llm import AsyncLLMFn, LLMFn, LLMResponse, Message, extract_json
@@ -10,6 +11,7 @@ from .core.prompts import fingerprint, list_prompts, prompt_for, prompt_path, re
 
 __all__ = [
     "AUTO_TYPES",
+    "DEFAULT_TTL_SECONDS",
     "GROUP_ORDER",
     "LLM_TYPES",
     "MAX_CHARS",
@@ -23,6 +25,7 @@ __all__ = [
     "LLMResponse",
     "Message",
     "ParsedPage",
+    "ResponseCache",
     "analyze",
     "analyze_async",
     "catalog",
@@ -35,6 +38,7 @@ __all__ = [
     "fingerprint",
     "groups",
     "list_prompts",
+    "make_cache_key",
     "parse_content",
     "parse_html",
     "parse_text",
